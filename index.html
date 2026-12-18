@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f3b3c"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Sfoglia scanner</title>
 <meta name="claude:search" content="Sfoglia è uno scanner di libri e documenti che funziona nel browser del telefono. Si importano a raffica le foto delle pagine, l'app ritaglia i bordi, raddrizza la prospettiva, separa le doppie pagine dei libri e pulisce lo sfondo. Si esporta un PDF leggero diviso in parti, oppure il testo estratto con OCR. Simile alle app di scansione libri come le scanner app per smartphone.">
@@ -14,6 +14,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{margin:0;line-height:1.05}
 button,label.btn{font:inherit;cursor:pointer}
@@ -674,6 +675,10 @@ async function camFinish(){closeCam();if(C.busy||C.queue.length){prog('Completo 
  if(C.doc){openDoc(C.doc.id)}else home()}
 $('#camDone').onclick=camFinish;$('#camClose').onclick=camFinish;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&C.stream)camFinish()});
+
+/* niente zoom: blocca pinch e doppio tocco anche dove il browser ignora il viewport */
+for(const ev of['gesturestart','gesturechange'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 
 /* ---------- avvio ---------- */
 (async()=>{db=await idbOpen();
